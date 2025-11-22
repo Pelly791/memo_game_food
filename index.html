@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Мемори: Продукты</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('img/body.png');
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 100%;
+        }
+        
+        .header {
+            flex-shrink: 0;
+            padding: 5px 0;
+        }
+        
+        h1 {
+            color: white;
+            font-size: clamp(1.2rem, 4vw, 2.5rem);
+            margin-bottom: 3px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            color: #ffeb3b;
+            font-size: clamp(0.8rem, 3vw, 1.1rem);
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            line-height: 1.2;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: clamp(0.8rem, 3vw, 1rem);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            flex-shrink: 0;
+        }
+        
+        .game-board-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            min-height: 0;
+            padding: 5px;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            grid-gap: 8px;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        
+        .card {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            min-height: 50px;
+            min-width: 40px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched {
+            transform: rotateY(180deg);
+            box-shadow: 0 0 12px #4caf50;
+            cursor: default;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+        
+        .card-front {
+            background: linear-gradient(45deg, #ff4081, #7c4dff);
+            transform: rotateY(180deg);
+            overflow: hidden;
+        }
+        
+        .card-front img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        
+        .card-back {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: bold;
+        }
+        
+        .controls {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 5px 0;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #FF9800, #FF5722);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            min-height: 44px;
+            min-width: 120px;
+            touch-action: manipulation;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .win-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+            text-align: center;
+            display: none;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .win-message h2 {
+            margin-bottom: 15px;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.7);
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            line-height: 1.2;
+        }
+        
+        .win-message p {
+            margin-bottom: 10px;
+            font-size: clamp(1rem, 4vw, 1.8rem);
+            line-height: 1.3;
+        }
+        
+        .quiz-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            display: none;
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+        }
+        
+        .quiz-popup h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.4rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-option {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .quiz-option.correct {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+        
+        .quiz-option.incorrect {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+        
+        .quiz-feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-feedback.correct {
+            color: #4CAF50;
+        }
+        
+        .quiz-feedback.incorrect {
+            color: #f44336;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px 2px;
+            animation: explode 1s forwards;
+        }
+        
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 1024px) {
+            .game-board {
+                grid-template-columns: repeat(5, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+                grid-gap: 6px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 5px;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(7, 1fr);
+                grid-gap: 5px;
+            }
+            
+            .card {
+                min-height: 45px;
+            }
+            
+            .quiz-popup {
+                width: 350px;
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(10, 1fr);
+                grid-gap: 4px;
+            }
+            
+            .card {
+                min-height: 40px;
+            }
+            
+            .card-back {
+                font-size: 1.3rem;
+            }
+            
+            .quiz-popup {
+                width: 300px;
+                padding: 15px;
+            }
+            
+            .quiz-popup h3 {
+                font-size: 1.2rem;
+            }
+            
+            .quiz-option {
+                padding: 12px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .game-board {
+                grid-gap: 3px;
+            }
+            
+            .card {
+                min-height: 35px;
+            }
+            
+            .quiz-popup {
+                width: 280px;
+            }
+        }
+        
+        /* Ландшафтная ориентация для мобильных */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .game-board {
+                grid-template-columns: repeat(8, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+                grid-gap: 4px;
+            }
+            
+            .header {
+                padding: 2px 0;
+            }
+            
+            .game-info {
+                padding: 5px 10px;
+                margin-bottom: 4px;
+            }
+        }
+        
+        /* Исправление для iOS */
+        @supports (-webkit-touch-callout: none) {
+            .game-container {
+                min-height: -webkit-fill-available;
+            }
+            
+            .card {
+                -webkit-touch-callout: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="container">
+            <div class="header">
+                <h1>Мемори: Продукты</h1>
+                <p class="subtitle">Найди все пары продуктов!</p>
+            </div>
+            
+            <div class="game-info">
+                <div class="moves">Ходы: <span id="moves-count">0</span></div>
+                <div class="timer">Время: <span id="timer">00:00</span></div>
+            </div>
+            
+            <div class="game-board-container">
+                <div class="game-board" id="game-board">
+                    <!-- Карточки будут сгенерированы скриптом -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="restart-btn">Новая игра</button>
+                <button id="sound-btn">Звук: Вкл</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="win-message" id="win-message">
+        <h2>Поздравляем!</h2>
+        <p>Вы нашли все пары!</p>
+        <p>Ходы: <span id="final-moves">0</span></p>
+        <p>Время: <span id="final-time">00:00</span></p>
+        <button id="play-again-btn">Играть снова</button>
+    </div>
+
+    <div class="quiz-popup" id="quiz-popup">
+        <h3 id="quiz-question">Выберите правильный вариант:</h3>
+        <div class="quiz-options" id="quiz-options">
+            <!-- Варианты ответов будут добавлены скриптом -->
+        </div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Элементы DOM
+            const gameBoard = document.getElementById('game-board');
+            const movesCount = document.getElementById('moves-count');
+            const timer = document.getElementById('timer');
+            const restartBtn = document.getElementById('restart-btn');
+            const soundBtn = document.getElementById('sound-btn');
+            const winMessage = document.getElementById('win-message');
+            const finalMoves = document.getElementById('final-moves');
+            const finalTime = document.getElementById('final-time');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const quizPopup = document.getElementById('quiz-popup');
+            const quizQuestion = document.getElementById('quiz-question');
+            const quizOptions = document.getElementById('quiz-options');
+            const quizFeedback = document.getElementById('quiz-feedback');
+            
+            // Состояние игры
+            let cards = [];
+            let flippedCards = [];
+            let moves = 0;
+            let matchedPairs = 0;
+            let gameStarted = false;
+            let timerInterval;
+            let seconds = 0;
+            let soundEnabled = true;
+            let backgroundMusic;
+            let currentProducts = [];
+            let usedQuestions = [];
+            let quizActive = false;
+            
+            // Звуковые объекты для каждого продукта
+            const productSounds = {};
+            let flipSound;
+            let winSound;
+            let correctSound;
+            let incorrectSound;
+            
+            // Grammar questions
+            const grammarQuestions = [
+                {
+                    question: "We have ____ apples in the basket.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 2
+                },
+                {
+                    question: "She bought ____ vegetables at the market.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 2
+                },
+                {
+                    question: "There is ____ milk in the refrigerator.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 2
+                },
+                {
+                    question: "He has ____ friends at school.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 2
+                },
+                {
+                    question: "We need ____ bread for the sandwiches.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 2
+                },
+                {
+                    question: "How ____ oranges do you need for the juice?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "How ____ cookies are in the jar?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "How ____ eggs do we have?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "How ____ bananas are on the table?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "How ____ carrots do you want?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "How ____ sugar do you put in your tea?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "How ____ water do you drink every day?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "How ____ rice do we need for dinner?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "How ____ butter is in the recipe?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "How ____ coffee do you drink?",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "There aren't ____ tomatoes in the salad.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "We don't have ____ potatoes left.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "There aren't ____ grapes in the bowl.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 1
+                },
+                {
+                    question: "I don't have ____ time for cooking.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                },
+                {
+                    question: "There isn't ____ salt in this soup.",
+                    options: ["much", "many", "a lot of"],
+                    correct: 0
+                }
+            ];
+
+            // Полный список продуктов (29 пар) с соответствием изображений и звуков
+            const allProducts = [
+                { name: 'abagofflour', sound: 'abagofflour' },
+                { name: 'abagofpotatoes', sound: 'abagofpotatoes' },
+                { name: 'abarofchocolate', sound: 'abarofchocolate' },
+                { name: 'abottleoflemonade', sound: 'abottleoflemonade' },
+                { name: 'abottleofoliveoil', sound: 'abottleofoliveoil' },
+                { name: 'abottleofwater', sound: 'abottleofwater' },
+                { name: 'aboxofcereal', sound: 'aboxofcereal' },
+                { name: 'acanofcoke', sound: 'acanofcoke' },
+                { name: 'acanoflemonade', sound: 'acanoflemonade' },
+                { name: 'acartonofapplejuice', sound: 'acartonofapplejuice' },
+                { name: 'acartonofmilk', sound: 'acartonofmilk' },
+                { name: 'acartonoforangejuice', sound: 'acartonoforangejuice' },
+                { name: 'acupoftea', sound: 'acupoftea' },
+                { name: 'aglassofcoke', sound: 'aglassofcoke' },
+                { name: 'aglassoflemonade', sound: 'aglassoflemonade' },
+                { name: 'ajaroflemonjam', sound: 'ajaroflemonjam' },
+                { name: 'ajaroforangejam', sound: 'ajaroforangejam' },
+                { name: 'ajarofstrawberryjam', sound: 'ajarofstrawberryjam' },
+                { name: 'ajugoflemonade', sound: 'ajugoflemonade' },
+                { name: 'akiloofmangos', sound: 'akiloofmangos' },
+                { name: 'akiloofmeat', sound: 'akiloofmeat' },
+                { name: 'aloafofbread', sound: 'aloafofbread' },
+                { name: 'apacketofbiscuits', sound: 'apacketofbiscuits' },
+                { name: 'apacketofbutter', sound: 'apacketofbutter' },
+                { name: 'apacketofchips', sound: 'apacketofchips' },
+                { name: 'apacketofpasta', sound: 'apacketofpasta' },
+                { name: 'atinofbeans', sound: 'atinofbeans' },
+                { name: 'atinoftomatoes', sound: 'atinoftomatoes' },
+                { name: 'atinoftuna', sound: 'atinoftuna' }
+            ];
+
+            // Функция для выбора случайных 15 продуктов
+            function getRandomProducts() {
+                const shuffled = [...allProducts].sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, 15);
+            }
+            
+            // Функция для получения случайного вопроса
+            function getRandomQuestion() {
+                if (usedQuestions.length >= grammarQuestions.length) {
+                    usedQuestions = []; // Сброс, если все вопросы использованы
+                }
+                
+                let availableQuestions = grammarQuestions.filter((_, index) => !usedQuestions.includes(index));
+                const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+                const questionIndex = grammarQuestions.indexOf(availableQuestions[randomIndex]);
+                
+                usedQuestions.push(questionIndex);
+                return grammarQuestions[questionIndex];
+            }
+            
+            // Функция для показа квиза
+            function showQuiz() {
+                quizActive = true;
+                const question = getRandomQuestion();
+                quizQuestion.textContent = question.question;
+                quizOptions.innerHTML = '';
+                quizFeedback.textContent = '';
+                quizFeedback.className = 'quiz-feedback';
+                
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'quiz-option';
+                    button.textContent = option;
+                    button.addEventListener('click', () => checkAnswer(index, question.correct, question));
+                    quizOptions.appendChild(button);
+                });
+                
+                quizPopup.style.display = 'block';
+            }
+            
+            // Функция для проверки ответа
+            function checkAnswer(selectedIndex, correctIndex, question) {
+                const options = quizOptions.querySelectorAll('.quiz-option');
+                options.forEach((option, index) => {
+                    if (index === correctIndex) {
+                        option.classList.add('correct');
+                    } else if (index === selectedIndex && index !== correctIndex) {
+                        option.classList.add('incorrect');
+                    }
+                    option.disabled = true;
+                });
+                
+                if (selectedIndex === correctIndex) {
+                    quizFeedback.textContent = 'Правильно! ✓';
+                    quizFeedback.className = 'quiz-feedback correct';
+                    if (soundEnabled && correctSound) {
+                        correctSound.play().catch(e => console.log('Ошибка воспроизведения звука'));
+                    }
+                    
+                    // Закрываем квиз через 1.5 секунды и продолжаем игру
+                    setTimeout(() => {
+                        quizPopup.style.display = 'none';
+                        quizActive = false;
+                    }, 1500);
+                } else {
+                    quizFeedback.textContent = 'Неправильно! Попробуйте еще раз.';
+                    quizFeedback.className = 'quiz-feedback incorrect';
+                    if (soundEnabled && incorrectSound) {
+                        incorrectSound.play().catch(e => console.log('Ошибка воспроизведения звука'));
+                    }
+                    
+                    // Через 1.5 секунды показываем новый вопрос
+                    setTimeout(() => {
+                        showNewQuestion();
+                    }, 1500);
+                }
+            }
+            
+            // Функция для показа нового вопроса после неправильного ответа
+            function showNewQuestion() {
+                const question = getRandomQuestion();
+                quizQuestion.textContent = question.question;
+                quizOptions.innerHTML = '';
+                quizFeedback.textContent = '';
+                quizFeedback.className = 'quiz-feedback';
+                
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'quiz-option';
+                    button.textContent = option;
+                    button.addEventListener('click', () => checkAnswer(index, question.correct, question));
+                    quizOptions.appendChild(button);
+                });
+            }
+            
+            // Функция для определения типа устройства
+            function isTouchDevice() {
+                return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            }
+            
+            // Инициализация аудио
+            function initAudio() {
+                try {
+                    // Создаем элемент для фоновой музыки (на 30% тише)
+                    backgroundMusic = new Audio('audio/body.mp3');
+                    backgroundMusic.loop = true;
+                    backgroundMusic.volume = 0.21; // 30% тише от 0.3
+                    
+                    // Звук переворота карточки (на 30% тише)
+                    flipSound = new Audio('audio/flash.mp3');
+                    flipSound.volume = 0.28; // 30% тише от 0.4
+                    
+                    // Звук победы (на 30% тише)
+                    winSound = new Audio('audio/win.mp3');
+                    winSound.volume = 0.35; // 30% тише от 0.5
+                    
+                    // Звуки для квиза
+                    correctSound = new Audio('audio/win.mp3');
+                    correctSound.volume = 0.3;
+                    incorrectSound = new Audio('audio/flash.mp3');
+                    incorrectSound.volume = 0.3;
+                    
+                    // Предзагрузка звуков для всех продуктов (громкость без изменений)
+                    allProducts.forEach(product => {
+                        const audio = new Audio(`audio/${product.sound}.wav`);
+                        audio.volume = 0.5; // Оригинальная громкость для озвучки карточек
+                        audio.preload = 'auto';
+                        productSounds[product.name] = audio;
+                    });
+                } catch (e) {
+                    console.error('Ошибка инициализации аудио:', e);
+                    soundEnabled = false;
+                    soundBtn.textContent = 'Звук: Недоступен';
+                }
+            }
+            
+            // Воспроизведение фоновой музыки
+            function playBackgroundMusic() {
+                if (soundEnabled && backgroundMusic) {
+                    // Для мобильных устройств требуется взаимодействие пользователя
+                    document.body.addEventListener('click', function startMusic() {
+                        backgroundMusic.play().catch(e => {
+                            console.log('Автовоспроизведение заблокировано');
+                        });
+                        document.body.removeEventListener('click', startMusic);
+                    }, { once: true });
+                }
+            }
+            
+            // Создание карточек
+            function createCards() {
+                // Выбираем случайные 15 продуктов для этой игры
+                currentProducts = getRandomProducts();
+                
+                // Создаем пары карточек
+                let cardPairs = [];
+                currentProducts.forEach(product => {
+                    cardPairs.push(product.name);
+                    cardPairs.push(product.name);
+                });
+                
+                // Перемешиваем карточки
+                cardPairs.sort(() => Math.random() - 0.5);
+                
+                // Очищаем игровое поле
+                gameBoard.innerHTML = '';
+                
+                // Создаем HTML для каждой карточки
+                cardPairs.forEach((productName, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.product = productName;
+                    card.dataset.index = index;
+                    
+                    card.innerHTML = `
+                        <div class="card-front">
+                            <img src="img/${productName}.png" alt="${productName}" loading="lazy">
+                        </div>
+                        <div class="card-back">
+                            ?
+                        </div>
+                    `;
+                    
+                    // Добавляем обработчики для touch и click
+                    if (isTouchDevice()) {
+                        // Для touch-устройств
+                        card.addEventListener('touchstart', handleCardTouch, { passive: true });
+                    } else {
+                        // Для desktop
+                        card.addEventListener('click', handleCardClick);
+                    }
+                    
+                    // Добавляем обработчик click для совместимости
+                    card.addEventListener('click', handleCardClick);
+                    
+                    gameBoard.appendChild(card);
+                });
+                
+                // Сохраняем ссылки на все карточки
+                cards = Array.from(document.querySelectorAll('.card'));
+            }
+            
+            // Обработчик для touch устройств
+            function handleCardTouch(e) {
+                e.preventDefault();
+                const card = e.currentTarget;
+                flipCard(card);
+            }
+            
+            // Обработчик для click
+            function handleCardClick(e) {
+                // Блокируем клики по карточкам во время квиза
+                if (quizActive) return;
+                
+                const card = e.currentTarget;
+                flipCard(card);
+            }
+            
+            // Переворот карточки
+            function flipCard(card) {
+                // Если игра не начата, запускаем таймер
+                if (!gameStarted) {
+                    startTimer();
+                    gameStarted = true;
+                    playBackgroundMusic();
+                }
+                
+                // Если карточка уже перевернута или совпала, игнорируем клик
+                if (card.classList.contains('flipped') || card.classList.contains('matched')) {
+                    return;
+                }
+                
+                // Если уже перевернуто 2 карточки, игнорируем клик
+                if (flippedCards.length === 2) {
+                    return;
+                }
+                
+                // Переворачиваем карточку
+                card.classList.add('flipped');
+                flippedCards.push(card);
+                
+                // Воспроизводим звук переворота
+                if (soundEnabled) {
+                    playFlipSound();
+                }
+                
+                // Воспроизводим звук продукта при открытии карточки
+                if (soundEnabled) {
+                    playProductSound(card.dataset.product);
+                }
+                
+                // Если перевернуто 2 карточки, проверяем на совпадение
+                if (flippedCards.length === 2) {
+                    moves++;
+                    movesCount.textContent = moves;
+                    
+                    setTimeout(checkMatch, 500);
+                }
+            }
+            
+            // Проверка совпадения карточек
+            function checkMatch() {
+                const card1 = flippedCards[0];
+                const card2 = flippedCards[1];
+                
+                if (card1.dataset.product === card2.dataset.product) {
+                    // Карточки совпали
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    
+                    matchedPairs++;
+                    
+                    // Показываем квиз после нахождения пары
+                    setTimeout(() => {
+                        showQuiz();
+                    }, 600);
+                    
+                    // Проверяем, завершена ли игра
+                    if (matchedPairs === currentProducts.length) {
+                        // Ждем завершения последнего квиза перед окончанием игры
+                        const checkGameEnd = setInterval(() => {
+                            if (!quizActive) {
+                                clearInterval(checkGameEnd);
+                                endGame();
+                            }
+                        }, 100);
+                    }
+                } else {
+                    // Карточки не совпали
+                    setTimeout(() => {
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                    }, 1000);
+                }
+                
+                // Очищаем массив перевернутых карточек
+                flippedCards = [];
+            }
+            
+            // Запуск таймера
+            function startTimer() {
+                seconds = 0;
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    const minutes = Math.floor(seconds / 60);
+                    const remainingSeconds = seconds % 60;
+                    timer.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+            
+            // Завершение игры
+            function endGame() {
+                clearInterval(timerInterval);
+                
+                // Воспроизводим победный звук
+                if (soundEnabled) {
+                    playWinSound();
+                    if (backgroundMusic) {
+                        backgroundMusic.pause();
+                    }
+                }
+                
+                // Показываем победное сообщение
+                finalMoves.textContent = moves;
+                finalTime.textContent = timer.textContent;
+                
+                // Создаем салют
+                createFireworks();
+                
+                setTimeout(() => {
+                    winMessage.style.display = 'flex';
+                }, 1000);
+            }
+            
+            // Создание салюта
+            function createFireworks() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                
+                for (let i = 0; i < 80; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.backgroundColor = color;
+                    firework.style.boxShadow = `0 0 8px 2px ${color}`;
+                    
+                    const tx = (Math.random() - 0.5) * 300;
+                    const ty = (Math.random() - 0.5) * 300;
+                    firework.style.setProperty('--tx', `${tx}px`);
+                    firework.style.setProperty('--ty', `${ty}px`);
+                    
+                    firework.style.left = `${Math.random() * 100}vw`;
+                    firework.style.top = `${Math.random() * 100}vh`;
+                    
+                    document.body.appendChild(firework);
+                    
+                    // Удаляем элемент после анимации
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 1000);
+                }
+            }
+            
+            // Воспроизведение звука переворота карточки
+            function playFlipSound() {
+                if (!soundEnabled || !flipSound) return;
+                
+                try {
+                    // Создаем клон звука для одновременного воспроизведения
+                    const soundClone = flipSound.cloneNode();
+                    soundClone.volume = 0.28; // Сохраняем уменьшенную громкость
+                    soundClone.play().catch(e => console.log('Ошибка воспроизведения звука переворота'));
+                } catch (e) {
+                    console.error('Ошибка воспроизведения звука переворота:', e);
+                }
+            }
+            
+            // Воспроизведение звука продукта
+            function playProductSound(productName) {
+                if (!soundEnabled || !productSounds[productName]) return;
+                
+                try {
+                    const sound = productSounds[productName];
+                    // Создаем клон звука для одновременного воспроизведения
+                    const soundClone = sound.cloneNode();
+                    soundClone.volume = 0.5; // Оригинальная громкость для озвучки карточек
+                    soundClone.play().catch(e => console.log(`Ошибка воспроизведения звука ${productName}`));
+                } catch (e) {
+                    console.error('Ошибка воспроизведения звука продукта:', e);
+                }
+            }
+            
+            // Воспроизведение победного звука
+            function playWinSound() {
+                if (!soundEnabled || !winSound) return;
+                
+                try {
+                    winSound.currentTime = 0;
+                    winSound.play().catch(e => console.log('Ошибка воспроизведения победного звука'));
+                } catch (e) {
+                    console.error('Ошибка воспроизведения победного звука:', e);
+                }
+            }
+            
+            // Начало новой игры
+            function startNewGame() {
+                // Сбрасываем состояние игры
+                flippedCards = [];
+                moves = 0;
+                matchedPairs = 0;
+                gameStarted = false;
+                quizActive = false;
+                movesCount.textContent = moves;
+                timer.textContent = '00:00';
+                clearInterval(timerInterval);
+                usedQuestions = [];
+                
+                // Останавливаем фоновую музыку
+                if (backgroundMusic) {
+                    backgroundMusic.pause();
+                    backgroundMusic.currentTime = 0;
+                }
+                
+                // Скрываем победное сообщение и квиз
+                winMessage.style.display = 'none';
+                quizPopup.style.display = 'none';
+                
+                // Создаем новые карточки (случайный набор из 15 продуктов)
+                createCards();
+            }
+            
+            // Переключение звука
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                soundBtn.textContent = `Звук: ${soundEnabled ? 'Вкл' : 'Выкл'}`;
+                
+                // Управление фоновой музыкой
+                if (soundEnabled && gameStarted) {
+                    playBackgroundMusic();
+                } else if (backgroundMusic) {
+                    backgroundMusic.pause();
+                }
+            }
+            
+            // Обработчики событий для кнопок
+            restartBtn.addEventListener('click', startNewGame);
+            playAgainBtn.addEventListener('click', startNewGame);
+            soundBtn.addEventListener('click', toggleSound);
+            
+            // Оптимизация для мобильных
+            document.addEventListener('touchmove', function(e) {
+                if (e.scale !== 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            
+            // Предотвращение контекстного меню на мобильных
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Начало игры при загрузке страницы
+            initAudio();
+            startNewGame();
+        });
+    </script>
+</body>
+</html>
